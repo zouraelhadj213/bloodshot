@@ -48,10 +48,12 @@ shift || true
 case "$cmd" in
   setup)
     _skip_oidn=0
+    _skip_wgpu=0
     _setup_args=()
     for _arg in "$@"; do
       case "$_arg" in
         --no-oidn) _skip_oidn=1 ;;
+        --no-wgpu) _skip_wgpu=1 ;;
         *) _setup_args+=("$_arg") ;;
       esac
     done
@@ -96,10 +98,20 @@ case "$cmd" in
     if [[ $OSTYPE == linux* ]]; then
       for _arg in "$@"; do
         case "$_arg" in
-          -h|--help) exec "$ROOT/scripts/install-toolchain.sh" "$@" ;;
+          -h|--help)
+            "$ROOT/scripts/install-toolchain.sh" "$@"
+            echo "On Linux (x86_64/aarch64), setup also installs wgpu-native v29.0.1.1 (skip with --no-wgpu or BLOODSHOT_SKIP_WGPU=1)."
+            exit 0
+            ;;
         esac
       done
       "$ROOT/scripts/install-toolchain.sh" "$@"
+      if [[ $_skip_wgpu == 0 ]]; then
+        "$ROOT/scripts/install-wgpu.sh"
+        # Refresh WGPU include/lib paths after installing wgpu-native.
+        # shellcheck source=scripts/lib/wgpu.sh
+        source "$ROOT/scripts/lib/wgpu.sh"
+      fi
       check_linux_build_deps
       exit $?
     fi
@@ -341,7 +353,7 @@ bloodshot agent CLI
 Windows: scripts\bloodshot.cmd <command> runs these same commands through Git Bash.
 
 Setup
-  ./scripts/bloodshot setup [--no-pkg] [--no-oidn]  Install pinned Blood, workspace packages, and (on macOS arm64) Metal-enabled OIDN
+  ./scripts/bloodshot setup [--no-pkg] [--no-oidn] [--no-wgpu]  Install pinned Blood, workspace packages, and platform runtimes
 
 Projects (JSON replies; edit without recompiling)
   ./scripts/bloodshot warmup                      Prepare project and tracking hosts for BLOODSHOT_PREBUILT_ONLY=1

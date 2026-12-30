@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build and stamp the standalone Bloodshot CLI binary (or Windows .zip bundle) for release.
-# Usage: bash scripts/package-cli.sh --target macos-arm64|linux-x64|windows-x64 --version <ver> --channel <ch> --out <path>
+# Usage: bash scripts/package-cli.sh --target macos-arm64|linux-x64|linux-arm64|windows-x64 --version <ver> --channel <ch> --out <path>
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,8 +20,8 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$TARGET" in
-  macos-arm64|linux-x64|windows-x64) ;;
-  *) echo "package-cli.sh: unsupported target '$TARGET' (expected macos-arm64, linux-x64, or windows-x64)" >&2; exit 2 ;;
+  macos-arm64|linux-x64|linux-arm64|windows-x64) ;;
+  *) echo "package-cli.sh: unsupported target '$TARGET' (expected macos-arm64, linux-x64, linux-arm64, or windows-x64)" >&2; exit 2 ;;
 esac
 [[ -n "$VERSION" && -n "$OUT" ]] || { echo "package-cli.sh: --version and --out are required" >&2; exit 2; }
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "package-cli.sh: invalid version '$VERSION'" >&2; exit 2; }

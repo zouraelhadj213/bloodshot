@@ -68,16 +68,45 @@ Install Noto Sans, DejaVu Sans and Liberation Sans for the text fixtures.
 The launcher uses `scripts/fonts-linux.conf` unless `FONTCONFIG_FILE` is set.
 It also reads fonts from `$XDG_DATA_HOME/bloodshot/fonts`.
 
-Extract [wgpu-native v29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1)
-(`wgpu-linux-x86_64-release.zip`) so `include/webgpu/webgpu.h` and `lib/` sit
-directly under `~/.local/opt/wgpu-29` (for example
-`unzip wgpu-linux-x86_64-release.zip -d ~/.local/opt/wgpu-29`), or point
-`WGPU_HOME` (or `WGPU_NATIVE_DIR`) at that directory. Because Blood 0.0.23
-clears `CPATH` and `C_INCLUDE_PATH` when invoking the C compiler,
+`./scripts/bloodshot setup` automatically downloads and SHA-256-verifies
+[wgpu-native v29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1)
+for `x86_64` or `aarch64` via [install-wgpu.sh](../scripts/install-wgpu.sh) into
+`~/.local/opt/wgpu-29` (skip with `--no-wgpu` or `BLOODSHOT_SKIP_WGPU=1`). You can
+also extract it manually so `include/webgpu/webgpu.h` and `lib/` sit directly under
+`~/.local/opt/wgpu-29`, or point `WGPU_HOME` (or `WGPU_NATIVE_DIR`) at that directory.
+Because Blood 0.0.23 clears `CPATH` and `C_INCLUDE_PATH` when invoking the C compiler,
 `./scripts/bloodshot`, `./scripts/view`, `./scripts/measure` and
 `scripts/package-cli.sh` wrap `BLOOD_CC` via `target/wgpu-cc` to pass `-I` and
 `-L` directly, preferring `libwgpu_native.a` for relocatable binaries (and
 adding `-Wl,-rpath` only when only `libwgpu_native.so` is present).
+
+### Linux arm64 / Android (Termux + PRoot Ubuntu/Debian)
+
+On an `aarch64` phone running Ubuntu or Debian inside Termux PRoot (`proot-distro`),
+install the required development packages and Clang with C23 `#embed` support (Clang 19+):
+
+```sh
+sudo apt-get update && sudo apt-get install -y \
+  clang pkg-config curl unzip ca-certificates util-linux glslc \
+  mesa-vulkan-drivers ffmpeg \
+  libavcodec-dev libavformat-dev libavutil-dev libswscale-dev \
+  libpng-dev zlib1g-dev libcairo2-dev libfreetype6-dev libfontconfig1-dev \
+  libharfbuzz-dev libfribidi-dev libexif-dev libglu1-mesa-dev libicu-dev \
+  fonts-noto-core fonts-dejavu-core fonts-liberation
+```
+
+Then run:
+
+```sh
+./scripts/bloodshot setup
+BLOODSHOT_TRACE=cpu ./scripts/bloodshot verify copper_relay
+```
+
+- `setup` fetches the pinned `linux-arm64` Blood compiler and `wgpu-linux-aarch64-release.zip`
+  automatically.
+- If your PRoot environment has no hardware Vulkan driver or low RAM, use
+  `BLOODSHOT_TRACE=cpu` (or Mesa `llvmpipe` via `mesa-vulkan-drivers`) and lower
+  preview resolution/samples.
 
 ```sh
 ./scripts/bloodshot setup
