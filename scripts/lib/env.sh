@@ -331,8 +331,8 @@ check_linux_build_deps() {
 
   command -v pkg-config >/dev/null 2>&1 && has_pkg_config=1
 
-  # Mirror src/package.blood linux c_flags plus WGPU_HOME and CPATH.
-  inc_dirs=(/usr/include /usr/include/fribidi /usr/include/freetype2 /usr/include/harfbuzz /usr/local/include)
+  # Mirror src/package.blood linux c_flags plus Debian/Ubuntu multiarch, WGPU_HOME, and CPATH.
+  inc_dirs=(/usr/include /usr/include/aarch64-linux-gnu /usr/include/x86_64-linux-gnu /usr/include/fribidi /usr/include/freetype2 /usr/include/harfbuzz /usr/local/include)
   [[ -d "$wgpu_home/include" ]] && inc_dirs+=("$wgpu_home/include")
   if [[ -n "${CPATH:-}" ]]; then
     IFS=':' read -r -a parts <<< "$CPATH"

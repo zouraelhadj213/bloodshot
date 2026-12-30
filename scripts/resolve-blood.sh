@@ -61,7 +61,7 @@ bs_resolve_blood() {
     local host tc_ok=0
     host="$(uname -sm 2>/dev/null || true)"
     case "$host" in
-      "Darwin arm64"|"Linux x86_64"|"Linux aarch64"|MINGW*\ x86_64|MSYS*\ x86_64|CYGWIN*\ x86_64)
+      "Darwin arm64"|"Linux x86_64"|"Linux aarch64"|"Linux arm64"|MINGW*\ x86_64|MSYS*\ x86_64|CYGWIN*\ x86_64)
         tc_ok=1
         ;;
     esac
